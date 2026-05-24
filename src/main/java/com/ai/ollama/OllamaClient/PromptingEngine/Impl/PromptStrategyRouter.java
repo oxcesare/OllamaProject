@@ -19,7 +19,7 @@ public class PromptStrategyRouter {
     // DETECCIÓN AUTOMÁTICA DE STRATEGY
     // ======================================================
 
-    public PromptStrategy detectarStrategy(
+    public PromptType detectarTipo(
 
             String pregunta
     ) {
@@ -68,7 +68,7 @@ public class PromptStrategyRouter {
                         texto.contains("resolver")
         ) {
 
-            return new ChainOfThoughtPromptStrategy();
+            return PromptType.CHAIN_OF_THOUGHT;
         }
 
         // ======================================================
@@ -99,7 +99,7 @@ public class PromptStrategyRouter {
                         texto.contains("diferencia")
         ) {
 
-            return new FewShotPromptStrategy();
+            return PromptType.FEW_SHOT;
         }
 
         // ======================================================
@@ -110,6 +110,6 @@ public class PromptStrategyRouter {
         //
         // ======================================================
 
-        return new ZeroShotPromptStrategy();
+        return PromptType.ZERO_SHOT;
     }
 }

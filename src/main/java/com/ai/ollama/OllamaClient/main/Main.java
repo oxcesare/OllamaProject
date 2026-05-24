@@ -20,9 +20,9 @@ import com.ai.ollama.OllamaClient.Evaluation.ResponseEvaluator;
 // IMPORTACIÓN DE PROMPT ENGINEERING
 // =====================================
 
-import com.ai.ollama.OllamaClient.PromptingEngine.Impl.GeneradorPrompt;
 import com.ai.ollama.OllamaClient.PromptingEngine.Impl.PromptStrategy;
-import com.ai.ollama.OllamaClient.PromptingEngine.Impl.PromptStrategyRouter;
+import com.ai.ollama.OllamaClient.PromptingEngine.Impl.PromptingEngineService;
+import com.ai.ollama.OllamaClient.PromptingEngine.Impl.PromptingEngineService.PromptingResult;
 
 // =====================================
 // IMPORTACIÓN DE ABSTRACCIONES
@@ -34,7 +34,6 @@ import com.ai.ollama.OllamaClient.Strategy.IAStrategy;
 // IMPORTACIÓN DE TEMPLATES
 // =====================================
 
-import com.ai.ollama.OllamaClient.Template.PromptBuilder;
 import com.ai.ollama.OllamaClient.Template.PromptConfig;
 
 // =====================================
@@ -60,6 +59,8 @@ public class Main {
     public static void main(String[] args) {
 
         Scanner scanner = new Scanner(System.in);
+        PromptingEngineService promptingEngine =
+                new PromptingEngineService();
 
         while (true) {
 
@@ -115,37 +116,16 @@ public class Main {
 
             String pregunta = scanner.nextLine();
 
-            // =====================================
-            // GENERADOR DE PROMPTS
-            // =====================================
-
-            GeneradorPrompt generador =
-                    new GeneradorPrompt();
-
-            PromptConfig config =
-                    generador.generar(pregunta);
-
-            // =====================================
-            // ROUTER AUTOMÁTICO DE PROMPT STRATEGY
-            // =====================================
-            //
-            // El sistema detecta automáticamente
-            // qué técnica de Prompt Engineering
-            // conviene utilizar según la intención
-            // de la pregunta del usuario.
-            //
-            // Esto transforma el sistema en una
-            // arquitectura de razonamiento dinámico.
-            //
-            // =====================================
-
-            PromptStrategyRouter router =
-                    new PromptStrategyRouter();
-
-            PromptStrategy promptStrategy =
-                    router.detectarStrategy(
+            PromptingResult promptingResult =
+                    promptingEngine.preparar(
                             pregunta
                     );
+
+            PromptConfig config =
+                    promptingResult.getPromptConfig();
+
+            PromptStrategy promptStrategy =
+                    promptingResult.getPromptStrategy();
 
             // =====================================
             // PROMPT STRATEGY DETECTADA
@@ -159,9 +139,7 @@ public class Main {
                     """);
 
             System.out.println(
-                    promptStrategy
-                            .getClass()
-                            .getSimpleName()
+                    promptingResult.getPromptType()
             );
 
             // =====================================
@@ -171,7 +149,8 @@ public class Main {
             ejecutarSistema(
                     opcion,
                     config,
-                    promptStrategy
+                    promptStrategy,
+                    promptingResult.getPromptFinal()
             );
         }
 
@@ -188,37 +167,10 @@ public class Main {
 
             PromptConfig config,
 
-            PromptStrategy promptStrategy
+            PromptStrategy promptStrategy,
+
+            String promptFinal
     ) {
-
-        // =====================================
-        // PROMPT BUILDER
-        // =====================================
-
-        PromptBuilder builder =
-                new PromptBuilder()
-
-                        .conRol(
-                                config.getRol()
-                        )
-
-                        .conInstrucciones(
-                                config.getInstrucciones()
-                        )
-
-                        .conEntrada(
-                                config.getEntrada()
-                        );
-
-        // =====================================
-        // GENERACIÓN DEL PROMPT
-        // =====================================
-
-        String promptFinal =
-                promptStrategy
-                        .definirEstructuraPrompt(
-                                builder
-                        );
 
         // =====================================
         // VISUALIZACIÓN DEL PROMPT
