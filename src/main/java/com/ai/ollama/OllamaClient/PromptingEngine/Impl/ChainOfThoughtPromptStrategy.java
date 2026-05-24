@@ -35,6 +35,7 @@ public class ChainOfThoughtPromptStrategy
     public String definirEstructuraPrompt(
             PromptBuilder builder
     ) {
+        
 
         builder.conInstrucciones(
                 """
