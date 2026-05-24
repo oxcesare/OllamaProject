@@ -17,6 +17,7 @@ import com.ai.ollama.OllamaClient.Strategy.IAStrategy;
 import com.ai.ollama.OllamaClient.Template.PromptBuilder;
 import com.ai.ollama.OllamaClient.Template.PromptConfig;
 
+@Deprecated
 public class Llama3Strategy
         extends BaseStrategy
         implements IAStrategy {

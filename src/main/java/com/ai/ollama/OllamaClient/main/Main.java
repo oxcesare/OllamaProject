@@ -5,9 +5,7 @@ package com.ai.ollama.OllamaClient.main;
 // =====================================
 
 import com.ai.ollama.OllamaClient.Context.AgenteConversacional;
-import com.ai.ollama.OllamaClient.Context.Llama3Strategy;
-import com.ai.ollama.OllamaClient.Context.MistralStrategy;
-import com.ai.ollama.OllamaClient.Context.Phi3Strategy;
+import com.ai.ollama.OllamaClient.Context.ModelStrategyFactory;
 
 // =====================================
 // IMPORTACIÓN DE MÉTRICAS
@@ -61,6 +59,8 @@ public class Main {
         Scanner scanner = new Scanner(System.in);
         PromptingEngineService promptingEngine =
                 new PromptingEngineService();
+        ModelStrategyFactory modelFactory =
+                new ModelStrategyFactory();
 
         while (true) {
 
@@ -150,7 +150,8 @@ public class Main {
                     opcion,
                     config,
                     promptStrategy,
-                    promptingResult.getPromptFinal()
+                    promptingResult.getPromptFinal(),
+                    modelFactory
             );
         }
 
@@ -169,7 +170,9 @@ public class Main {
 
             PromptStrategy promptStrategy,
 
-            String promptFinal
+            String promptFinal,
+
+            ModelStrategyFactory modelFactory
     ) {
 
         // =====================================
@@ -192,26 +195,27 @@ public class Main {
         switch (opcion) {
 
             case 1 -> ejecutarModelo(
-                    new Llama3Strategy(),
+                    modelFactory.crearLlama3(),
                     config,
                     promptStrategy
             );
 
             case 2 -> ejecutarModelo(
-                    new MistralStrategy(),
+                    modelFactory.crearMistral(),
                     config,
                     promptStrategy
             );
 
             case 3 -> ejecutarModelo(
-                    new Phi3Strategy(),
+                    modelFactory.crearPhi3Mini(),
                     config,
                     promptStrategy
             );
 
             case 4 -> compararModelos(
                     config,
-                    promptStrategy
+                    promptStrategy,
+                    modelFactory
             );
 
             default -> System.out.println(
@@ -369,17 +373,13 @@ public class Main {
 
             PromptConfig config,
 
-            PromptStrategy promptStrategy
+            PromptStrategy promptStrategy,
+
+            ModelStrategyFactory modelFactory
     ) {
 
-        IAStrategy[] modelos = {
-
-                new Llama3Strategy(),
-
-                new MistralStrategy(),
-
-                new Phi3Strategy()
-        };
+        IAStrategy[] modelos =
+                modelFactory.crearTodos();
 
         for (IAStrategy modelo : modelos) {
 
